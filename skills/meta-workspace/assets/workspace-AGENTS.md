@@ -12,7 +12,7 @@ Describe each checkout and its responsibility here. Do not infer roles from name
 - Read the `AGENTS.md` inside every affected repository before editing its files. Follow its local build and test conventions.
 - Do not commit nested checkouts, Git submodules, or temporary `tasks/` worktrees to the parent.
 - Maintain compatibility when related changes cannot deploy atomically.
-- For isolated tasks spanning repositories, use the `multi-repo-worktrees` skill if installed.
+- When parallel tasks need separate checkouts, use the `multi-repo-worktrees` skill if installed, even if each task touches only one repository.
 
 ## Integration
 

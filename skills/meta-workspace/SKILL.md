@@ -22,10 +22,10 @@ Templates to adapt: [workspace instructions](assets/workspace-AGENTS.md), [manif
 ## Initialize or adopt
 
 1. Inspect the intended workspace directory, existing `.git`, `AGENTS.md`, `.gitignore`, and Git repositories. If adopting an existing workspace, preserve its state and conventions.
-2. Identify repositories by path, URL, and role. Prefer short, stable paths (e.g. `api`, `web`, `sdk`); don't nest one checkout inside another. Record them in `repos.json`, adapting the provided example. Confirm the manifest with the user if repository identity is ambiguous.
+2. Record repository paths and clone URLs in `repos.json`, adapting the manifest template. Prefer short, stable paths (e.g. `api`, `web`, `sdk`); don't nest one checkout inside another. Confirm the manifest with the user if repository identity is ambiguous.
 3. Initialize Git **only** for the parent if it is not already versioned. Do not replace nested Git directories or add submodules.
 4. Clone missing repositories at the manifest paths. For existing paths, inspect `git -C <path> remote -v` and `git -C <path> status --short`; never overwrite, reset, move, or reclone a checkout to make it match the manifest.
-5. Create or update parent `.gitignore` with **root-anchored** entries for each checkout (e.g. `/api/`, `/sdk/`), plus `/tasks/` and local build artifacts. Preserve unrelated rules. Verify `git status` at the parent never stages nested repository contents or gitlinks.
+5. Add **root-anchored** entries to the parent `.gitignore` for checkout paths (e.g. `/api/`, `/sdk/`), `/tasks/`, and local build artifacts. Preserve unrelated rules. From the parent, run `git ls-files --stage -- <path>` for each checkout and `tasks` to detect tracked files or gitlinks, and `git check-ignore -- <path>/` for each to confirm it's ignored. Report tracked entries before changing the index.
 6. Create concise parent `AGENTS.md`, documenting repository roles, architecture pointers, integration commands, and the independent Git boundaries. Inspect and respect each nested repository's own `AGENTS.md`; explicitly open it when working from the parent rather than assuming it is automatically loaded.
 7. Add `docs/architecture.md` or integration contracts **only** when supported by facts from the actual repositories. Optionally add Nix/direnv and orchestration commands if requested; prefer per-repository tooling otherwise.
 8. Check parent and nested `git status` separately and summarize what was created, cloned, left untouched, and still needs configuration.
@@ -33,9 +33,9 @@ Templates to adapt: [workspace instructions](assets/workspace-AGENTS.md), [manif
 ## Maintenance
 
 - **Add a repository:** update `repos.json` and parent ignore rules, clone into a new path, update the repository map. Don't silently update or switch unrelated repositories.
-- **Remove a repository:** remove the manifest entry and corresponding guidance. Do **not** delete its checkout or local worktrees without explicit authorization and dirty-state checks.
+- **Remove a repository:** remove the manifest entry and corresponding guidance. Keep the ignore rule while its checkout remains. Do **not** delete its checkout or local worktrees without explicit authorization and dirty-state checks.
 - **Synchronize:** inspect each repository's fetch status and branch separately; don't bulk pull/rebase/reset uncommitted work or treat the manifest as a version lock.
-- **Cross-repo changes:** plan at workspace level, change/test repositories separately, and use linked commits/PRs. Validate local dependency overrides and compatibility across staggered deployments. Consider the `multi-repo-worktrees` skill for isolated tasks.
+- **Cross-repo changes:** plan at workspace level, change/test repositories separately, and use linked commits/PRs. Validate local dependency overrides and compatibility across staggered deployments.
 
 ## Example
 
